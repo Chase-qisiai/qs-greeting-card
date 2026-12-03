@@ -1,0 +1,122 @@
+[
+  {
+    "id": "winter-moonlight",
+    "name": "冬月夜",
+    "occasion": "christmas",
+    "engine": "static",
+    "cover": "assets/presets/winter-moonlight/cover.webp",
+    "audio": "assets/audio/christmas.m4a",
+    "music": "christmas",
+    "source": "christmas-cards 纸雕分层美术（PolyForm Noncommercial 1.0.0，© 2026 dongliang）",
+    "description": "雪夜月光下的小屋、云朵、星星、铃铛与礼物，金色箔饰的三层纸雕圣诞卡。",
+    "config": "assets/presets/winter-moonlight/layers.json",
+    "baked": "assets/presets/winter-moonlight/baked/manifest.json"
+  },
+  {
+    "id": "forest-letter",
+    "name": "林间来信",
+    "occasion": "christmas",
+    "engine": "static",
+    "cover": "assets/presets/forest-letter/cover.webp",
+    "audio": "assets/audio/christmas.m4a",
+    "music": "christmas",
+    "source": "christmas-cards 纸雕分层美术（PolyForm Noncommercial 1.0.0，© 2026 dongliang）",
+    "description": "森林小鹿、知更鸟、灯笼、松果与松枝，信封主题的圣诞纸雕卡。",
+    "config": "assets/presets/forest-letter/layers.json",
+    "baked": "assets/presets/forest-letter/baked/manifest.json"
+  },
+  {
+    "id": "gift-atelier",
+    "name": "礼物工坊",
+    "occasion": "christmas",
+    "engine": "static",
+    "cover": "assets/presets/gift-atelier/cover.webp",
+    "audio": "assets/audio/christmas.m4a",
+    "music": "christmas",
+    "source": "christmas-cards 纸雕分层美术（PolyForm Noncommercial 1.0.0，© 2026 dongliang）",
+    "description": "糖果手杖、姜饼人、泰迪熊、袜子与挂饰组成的圣诞礼物小店。",
+    "config": "assets/presets/gift-atelier/layers.json",
+    "baked": "assets/presets/gift-atelier/baked/manifest.json"
+  },
+  {
+    "id": "snow-town",
+    "name": "雪落小镇",
+    "occasion": "christmas",
+    "engine": "static",
+    "cover": "assets/presets/snow-town/cover.webp",
+    "audio": "assets/audio/christmas.m4a",
+    "music": "christmas",
+    "source": "christmas-cards 纸雕分层美术（PolyForm Noncommercial 1.0.0，© 2026 dongliang）",
+    "description": "雪人、街灯、石桥、花环与雪花覆盖的宁静雪镇圣诞卡。",
+    "config": "assets/presets/snow-town/layers.json",
+    "baked": "assets/presets/snow-town/baked/manifest.json"
+  },
+  {
+    "id": "lantern-light",
+    "name": "暖灯猫影",
+    "occasion": "christmas",
+    "engine": "interactive",
+    "cover": "assets/presets/lantern-light/lantern.webp",
+    "audio": "assets/audio/christmas.m4a",
+    "music": "christmas",
+    "source": "interactive-greeting-card-skill 示例（MIT，© 2026 Ann Nguyen）",
+    "description": "雪夜红围巾白猫依偎暖光灯笼；可点触猫咪、灯笼、树枝与月亮互动。",
+    "config": "assets/presets/lantern-light/card.json"
+  },
+  {
+    "id": "cute-birthday",
+    "name": "你真可爱",
+    "occasion": "birthday",
+    "engine": "interactive",
+    "cover": "assets/presets/cute-birthday/absolutely-cute.webp",
+    "audio": "assets/audio/birthday.m4a",
+    "music": "birthday",
+    "source": "interactive-greeting-card-skill 示例（MIT，© 2026 Ann Nguyen）",
+    "description": "水彩郁金香、鸢尾与花田，金箔生日贺卡，带闪光与爱心特效。",
+    "config": "assets/presets/cute-birthday/card.json"
+  },
+  {
+    "id": "new-year",
+    "name": "新年好",
+    "occasion": "new-year",
+    "engine": "paper",
+    "cover": "assets/presets/new-year/cover.webp",
+    "audio": "assets/audio/new-year.m4a",
+    "music": "new-year",
+    "source": "本技能 AI 程序化生成封面",
+    "description": "通用新年祝福封面。"
+  },
+  {
+    "id": "thank-you",
+    "name": "谢谢你",
+    "occasion": "thank-you",
+    "engine": "auto",
+    "cover": "assets/presets/thank-you/cover.webp",
+    "audio": "assets/audio/thank-you.m4a",
+    "music": "thank-you",
+    "source": "本技能 AI 程序化生成封面",
+    "description": "表达感谢的通用封面。"
+  },
+  {
+    "id": "anniversary",
+    "name": "周年纪念",
+    "occasion": "anniversary",
+    "engine": "auto",
+    "cover": "assets/presets/anniversary/cover.webp",
+    "audio": "assets/audio/anniversary.m4a",
+    "music": "anniversary",
+    "source": "本技能 AI 程序化生成封面",
+    "description": "纪念相伴时光的周年封面。"
+  },
+  {
+    "id": "general",
+    "name": "通用祝福",
+    "occasion": "general",
+    "engine": "auto",
+    "cover": "assets/presets/general/cover.webp",
+    "audio": "assets/audio/general.m4a",
+    "music": "general",
+    "source": "本技能 AI 程序化生成封面",
+    "description": "适用于各类问候的中性通用封面。"
+  }
+]

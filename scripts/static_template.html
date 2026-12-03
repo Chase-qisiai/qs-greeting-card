@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="__DESCRIPTION__">
+<title>__TITLE__</title>
+<style>
+  :root {
+    --accent: __ACCENT__;
+    --paper: #f6f0e6;
+    --paper-inside: #fbf7ef;
+    --ink: #3a2f28;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Caveat", "Long Cang", "Kaiti SC", "STKaiti", "Songti SC", cursive, serif;
+    background: radial-gradient(120% 90% at 50% 20%, #2c3244 0%, #1a1e2b 60%, #12141d 100%);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage { position: relative; width: min(86vw, 360px); height: min(86vh, 560px); }
+
+  /* ---------- 信封 ---------- */
+  .envelope {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .envelope.gone { opacity: 0; transform: translateY(30px) scale(.92); pointer-events: none; }
+  .env-body {
+    position: relative; width: 100%; aspect-ratio: 1.45 / 1;
+    background: var(--paper);
+    border-radius: 10px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    overflow: hidden;
+  }
+  .env-pocket {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #efe6d6 0%, #e7dcc8 100%);
+    clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+    border-radius: 10px;
+  }
+  .env-flap {
+    position: absolute; inset: 0 0 50% 0;
+    background: #f1e8d8;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .6s ease;
+    backface-visibility: hidden;
+    z-index: 3;
+  }
+  .envelope.open .env-flap { transform: rotateX(180deg); }
+  .seal {
+    position: absolute; left: 50%; top: 52%;
+    width: 64px; height: 64px; margin-left: -32px; margin-top: -32px;
+    z-index: 4; cursor: pointer;
+    transition: transform .3s ease;
+  }
+  .seal:hover { transform: scale(1.05); }
+  .seal-half {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 80%, #fff 20%), var(--accent) 70%);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.85);
+    box-shadow: 0 4px 12px rgba(0,0,0,.35);
+    transition: transform .6s ease, opacity .6s ease;
+  }
+  .seal-half.left { clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%); }
+  .seal-half.right { clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%); }
+  .seal.broken .left { transform: translate(-46px, 18px) rotate(-18deg); opacity: 0; }
+  .seal.broken .right { transform: translate(46px, 18px) rotate(18deg); opacity: 0; }
+  .seal-emblem { font-size: 24px; line-height: 1; }
+  .hint {
+    position: absolute; bottom: -34px; width: 100%; text-align: center;
+    color: rgba(255,255,255,.75); font-size: 17px; letter-spacing: .04em;
+  }
+
+  /* ---------- 贺卡 ---------- */
+  .card {
+    position: absolute; inset: 0;
+    perspective: 1400px;
+    opacity: 0; transform: scale(.9); pointer-events: none;
+    transition: opacity .5s ease, transform .5s ease;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card.in { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .card-inner {
+    position: relative; width: 100%; aspect-ratio: 940 / 1316;
+    transform-style: preserve-3d;
+    transition: transform .9s cubic-bezier(.4, .1, .2, 1);
+  }
+  .card.open .card-inner { transform: rotateY(-160deg); }
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 18px 44px rgba(0,0,0,.5);
+  }
+  .face.cover { cursor: pointer; background: var(--paper); }
+  .face.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .face.inside {
+    transform: rotateY(180deg);
+    background: var(--paper-inside);
+    display: flex; flex-direction: column;
+    padding: 9% 9% 11%;
+    gap: 4%;
+  }
+  .inside-greeting { font-size: clamp(22px, 6vw, 30px); color: var(--accent); }
+  .inside-message {
+    font-size: clamp(18px, 5vw, 24px); line-height: 1.7; flex: 1;
+    white-space: normal;
+  }
+  .inside-signature { text-align: right; font-size: clamp(17px, 4.6vw, 22px); color: var(--ink); }
+  .sig-line + .sig-line { margin-top: 4px; }
+  .card-credit {
+    position: absolute; bottom: -28px; width: 100%; text-align: center;
+    color: rgba(255,255,255,.5); font-size: 13px;
+  }
+
+  /* ---------- 音乐按钮 ---------- */
+  .music-dock { position: absolute; right: 0; bottom: 0; z-index: 60; }
+  .music-btn {
+    width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.12); color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(6px);
+  }
+  .music-btn[aria-pressed="true"] { color: rgba(255,255,255,.5); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <section class="envelope" id="envelope" aria-label="信封">
+    <div class="env-body">
+      <div class="env-pocket"></div>
+      <div class="env-flap"></div>
+      <div class="seal" id="seal" role="button" aria-label="拆开火漆" tabindex="0">
+        <div class="seal-half left"><span class="seal-emblem">✦</span></div>
+        <div class="seal-half right"><span class="seal-emblem">✦</span></div>
+      </div>
+    </div>
+    <p class="hint">点按火漆，拆开这封信</p>
+  </section>
+
+  <section class="card" id="card" aria-label="贺卡">
+    <div class="card-inner" id="cardInner">
+      <div class="face cover" id="coverFace" role="button" aria-label="翻开贺卡" tabindex="0">
+        <img src="__COVER__" alt="贺卡封面" draggable="false">
+      </div>
+      <div class="face inside">
+        <div class="inside-greeting">__GREETING__</div>
+        <div class="inside-message">__MESSAGE__</div>
+        <div class="inside-signature">__SIGNATURE__</div>
+      </div>
+    </div>
+    <p class="card-credit">__SOURCE__</p>
+  </section>
+
+  <div class="music-dock" id="musicDock" hidden>
+    <button type="button" class="music-btn" id="musicToggle" aria-label="背景音乐开关" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/>
+        <path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var MUSIC = "__MUSIC__";
+  var SFX_OPEN = "__SFX_OPEN__";
+  var SFX_CLOSE = "__SFX_CLOSE__";
+  var SFX_RUB = "__SFX_RUB__";
+  var VOLUME = parseFloat("__VOLUME__") || 0.8;
+
+  var envelope = document.getElementById("envelope");
+  var card = document.getElementById("card");
+  var seal = document.getElementById("seal");
+  var coverFace = document.getElementById("coverFace");
+  var insideFace = document.querySelector(".face.inside");
+  var musicDock = document.getElementById("musicDock");
+  var musicToggle = document.getElementById("musicToggle");
+
+  var audio = null, muted = false, musicStarted = false;
+  var sfxOpen = null, sfxClose = null, sfxRub = null;
+
+  function makeAudio(url, loop) {
+    if (!url) return null;
+    var a = new Audio(url);
+    a.loop = !!loop;
+    a.volume = VOLUME;
+    return a;
+  }
+
+  if (MUSIC) {
+    audio = makeAudio(MUSIC, true);
+    musicDock.hidden = false;
+  }
+  sfxOpen = makeAudio(SFX_OPEN, false);
+  sfxClose = makeAudio(SFX_CLOSE, false);
+  sfxRub = makeAudio(SFX_RUB, false);
+
+  function playSfx(s) {
+    if (!s) return;
+    try { s.currentTime = 0; s.play().catch(function () {}); } catch (e) {}
+  }
+  function startMusic() {
+    if (!audio || musicStarted || muted) return;
+    musicStarted = true;
+    audio.volume = 0;
+    audio.play().then(function () {
+      var t0 = performance.now();
+      (function step() {
+        var t = Math.min(1, (performance.now() - t0) / 1200);
+        audio.volume = VOLUME * t;
+        if (t < 1 && !audio.paused) requestAnimationFrame(step);
+      })();
+    }).catch(function () {});
+  }
+
+  var broken = false;
+  function breakSeal() {
+    if (broken) return;
+    broken = true;
+    playSfx(sfxRub);
+    seal.classList.add("broken");
+    envelope.classList.add("open");
+    startMusic();
+    setTimeout(function () {
+      envelope.classList.add("gone");
+      card.classList.add("in");
+    }, 700);
+  }
+
+  var opened = false;
+  function toggleCard() {
+    if (!card.classList.contains("in")) return;
+    opened = !opened;
+    card.classList.toggle("open", opened);
+    playSfx(opened ? sfxOpen : sfxClose);
+  }
+
+  seal.addEventListener("click", breakSeal);
+  seal.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); breakSeal(); }
+  });
+  coverFace.addEventListener("click", toggleCard);
+  coverFace.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleCard(); }
+  });
+  if (insideFace) {
+    insideFace.addEventListener("click", toggleCard);
+  }
+
+  if (musicToggle) {
+    musicToggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      muted = !muted;
+      if (!audio) return;
+      if (muted) { audio.pause(); } else { startMusic(); audio.play().catch(function () {}); }
+      musicToggle.setAttribute("aria-pressed", String(muted));
+    });
+  }
+})();
+</script>
+</body>
+</html>
