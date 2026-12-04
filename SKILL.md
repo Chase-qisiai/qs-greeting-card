@@ -12,6 +12,13 @@ description: 制作单文件、离线可开的电子贺卡：折叠互动卡、3
 - 本 `SKILL.md` 所在目录即 Skill 根目录，脚本、清单、素材都从这里解析。执行构建前先确认根目录真实路径，不要假定当前工作目录就是 Skill 根。
 - 本 Skill 只交付静态贺卡，不接账号、数据库、发件箱或定时送达；边界见 [references/delivery-license.md](references/delivery-license.md)。
 
+## 统一字体（固定默认）
+
+- 所有引擎（interactive / paper / static）与所有预设的 Agent 渲染文本，统一使用 **Ma Shan Zheng（马善政毛笔楷书）**：标题、称呼、正文、落款、按钮/提示等全部覆盖；中英文混排优先该字体，缺字才走明确指定的中文系统字体回退。
+- 这是固定默认：不再向用户询问字体，CLI 也不新增字体参数。
+- 封面图片内已经烘焙进去的文字除外，不重绘。
+- 字体文件与真实 OFL 许可由引擎侧放入 `assets/fonts/` 与 `assets/licenses/`，随每个 HTML 内嵌，无 CDN、`file://` 离线可开。
+
 ## 工作流
 
 ### 1. 收集称呼、正文、落款
@@ -67,7 +74,7 @@ python3 <SKILL_ROOT>/scripts/build_card.py \
 每次出卡都要过一遍：
 
 1. **生成检查**：构建命令返回成功；若 `scripts/validate_card.py` 存在，用它跑离线结构检查：无外链、无 `fetch`/`XMLHttpRequest` 读本地文件、图片/字体/JS/CSS/音乐/SFX 全部内嵌、关键祝福文本在成品里。
-2. **浏览器验证（环境允许时）**：打开成品 HTML，依次看封面、翻开动作、拖拽/翻转、内页文字、音乐控制按钮；再用窄屏宽度复查一遍内页可读性。环境不具备浏览器时，如实说明未能预览，不要声称已验证。
+2. **浏览器验证（环境允许时）**：打开成品 HTML，依次看封面、翻开动作、拖拽/翻转、内页文字（含 Ma Shan Zheng 字体命中，未回退到默认无衬线）、音乐控制按钮；再用窄屏宽度复查一遍内页可读性。环境不具备浏览器时，如实说明未能预览，不要声称已验证。
 3. 检查发现裂图、外链、祝福文本缺失或音乐控件异常，先修复再交付，不把未验证的卡交出去。
 
 ### 7. 交付
@@ -78,7 +85,7 @@ python3 <SKILL_ROOT>/scripts/build_card.py \
 
 ## 许可与使用范围
 
-- 成品随包保留实际随附素材与字体的许可与署名：PolyForm Noncommercial 1.0.0（源码与美术）、MIT（interactive 示例与 three.js）、OFL（Caveat 等手写字体）；当前未捆绑 CC0 素材，若后续加入 CC0 内容，同样保留其许可与署名。本 Skill 产物仅限个人、学习及其他非商业场景使用，**不得宣称可商用**，不删除或改写 NOTICE/LICENSE 署名。
+- 成品随包保留实际随附素材与字体的许可与署名：PolyForm Noncommercial 1.0.0（源码与美术）、MIT（interactive 示例与 three.js）、OFL（统一默认 Ma Shan Zheng；上游 vendor 保留 Caveat、Long Cang 及其 OFL 署名）；当前未捆绑 CC0 素材，若后续加入 CC0 内容，同样保留其许可与署名。本 Skill 产物仅限个人、学习及其他非商业场景使用，**不得宣称可商用**，不删除或改写 NOTICE/LICENSE 署名。
 - 从原仓库保留的只有静态贺卡体验：信封、火漆、拆信、贴纸/文字装饰、可选音乐。Cloudflare 账号、D1/R2 存储、发件箱、访问统计、服务端定时送达等功能一律不实现、不引导配置。明细见 [references/delivery-license.md](references/delivery-license.md)。
 
 ## 参考文件索引（单层直达）

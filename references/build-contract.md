@@ -59,6 +59,12 @@ python3 <SKILL_ROOT>/scripts/build_card.py \
 3. **看画面元素加效果**：冬景/圣诞可配飘雪；爱情/纪念日/婚礼可配爱心；夜景可配星火/萤火；烫金面可配闪光。一两个效果即可，堆多了显乱。
 4. 用户没指定引擎且画面难以判断时，保持脚本默认 `auto`（即按场合落到上述引擎），不要强行选 3D；WebGL 不可用时 interactive/paper 仍应降级显示封面与内页祝福。
 
+## 统一字体
+
+- 固定默认字体 **Ma Shan Zheng（马善政毛笔楷书）**，interactive / paper / static 三引擎、所有预设一致；覆盖标题、称呼、正文、落款、按钮/提示等 Agent 渲染文本。中英文混排优先该字体；缺字时才回退到明确指定的中文系统字体。
+- 不向用户提供字体选择，CLI 也没有字体参数；封面图片内烘焙的文字不重绘。
+- 字体与 OFL 许可由引擎侧落 `assets/fonts/`、`assets/licenses/`，成品内联为 data URL，不联网拉字体。
+
 ## 音频处理
 
 - 用户上传音频后，按参数用本机 ffmpeg **真实**完成裁剪、淡入淡出和音量调整，再内嵌进 HTML；不得用占位音轨或假实现。没有修改要求时也直接内嵌原音频。
@@ -72,6 +78,7 @@ python3 <SKILL_ROOT>/scripts/build_card.py \
 
 - 若 `scripts/validate_card.py` 存在，生成后运行它检查：外链资源、本地数据读取、资源内嵌完整性、关键祝福文本是否在成品中。
 - 没有校验脚本时，自行对成品 HTML 做静态检查：搜索 `http://`、`https://`、`fetch(`、`XMLHttpRequest`、外链 `<script src>` / `<link href>` / `url(http`，确认仅剩内嵌资源；确认 `--to` / `--message` / `--from` 文本出现在页面内。
+- 字体内嵌检查：`@font-face` 与 woff2/woff 全部内联（data URL）；成品中无 `fonts.googleapis.com`、`fonts.gstatic.com` 等字体 CDN 请求；默认字体家族指向 Ma Shan Zheng。
 - 脚本报错时按返回的 `error.hint` 修正参数或素材；不要改 `scripts/`、`vendor/`、`assets/` 去迁就报错，需要调整实现时先反馈。
 
 ## 浏览器验证清单（环境允许时）
@@ -83,7 +90,8 @@ python3 <SKILL_ROOT>/scripts/build_card.py \
 3. **拖拽/翻转**：interactive/paper 引擎下可拖拽侧转、翻面，视角动作顺滑。
 4. **内页**：称呼、正文、落款清晰可读，换行正确，长文本自适应不被截断。
 5. **音乐控制**：翻开后音乐淡入，播放/静音按钮可用；上传音频的裁剪、淡入淡出、音量符合参数。
-6. **窄屏**：缩到手机宽度复查封面、内页和控件排布。
+6. **字体命中**：抽查标题、称呼、正文、落款、按钮/提示的 computed `font-family` 命中 Ma Shan Zheng；`document.fonts` 中该字体已加载；渲染未回退到默认无衬线，仅缺字字符显示系统回退字形。
+7. **窄屏**：缩到手机宽度复查封面、内页和控件排布。
 
 环境不具备浏览器时，如实说明未能预览；不要把未验证的效果描述成已确认。
 

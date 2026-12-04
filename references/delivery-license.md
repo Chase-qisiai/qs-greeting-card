@@ -35,7 +35,7 @@
 
 ## 许可与署名
 
-- 本 Skill 融合自三个源码项目，随成品保留各自许可与署名：PolyForm Noncommercial 1.0.0（christmas-cards / 3d-card-master 源码与美术）、MIT（interactive 示例与 three.js）、OFL（Caveat 等手写字体）。当前未捆绑 CC0（公有领域）素材；若后续使用 CC0 素材，同样保留其许可与署名。原始 LICENSE / NOTICE 文件在 `assets/` 与 `vendor/` 内，交付时不删除、不改写署名。
+- 本 Skill 融合自三个源码项目，随成品保留各自许可与署名：PolyForm Noncommercial 1.0.0（christmas-cards / 3d-card-master 源码与美术）、MIT（interactive 示例与 three.js）。字体按 SIL OFL 1.1 保留署名：当前统一默认字体 Ma Shan Zheng（马善政毛笔楷书，Google Fonts OFL 1.1）；上游 vendor 仍保留 Caveat（interactive，拉丁手写）、Long Cang（paper，中文手写）及其 OFL 许可与 NOTICE，未删除。当前未捆绑 CC0（公有领域）素材；若后续使用 CC0 素材，同样保留其许可与署名。原始 LICENSE / NOTICE 文件在 `assets/` 与 `vendor/` 内，交付时不删除、不改写署名。
 - **使用范围仅限个人、学习及其他非商业场景**：禁止商业使用、商业产品集成、广告和品牌项目；向用户或成品说明中**不得宣称可商用**。
 - 用户换入自己的照片、画作、音乐前，确认用户有权使用；不抓取参考站点的插画、字体或代码。
 - 内置背景曲为原创程序化合成短循环；原仓库的翻卡/贴纸 SFX 来源说明随许可保留。

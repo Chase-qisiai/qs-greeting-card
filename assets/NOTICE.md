@@ -41,10 +41,14 @@
 
 ## 四、字体与第三方许可（licenses/）
 
+- **Ma Shan Zheng**（马善政毛笔楷书；本技能 interactive / paper / static 所有渲染文本的统一首选字体，标题、称呼、正文、落款、按钮与提示均使用）：
+  Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)，
+  SIL Open Font License 1.1；全量 woff2 在 `fonts/MaShanZheng.woff2`（未子集化，7017 字形 / 7015 cmap 与上游 TTF 一致），
+  完整许可文本见 `licenses/OFL-MaShanZheng.txt`。
 - **Caveat**（Latin 手写体）：© 2014 The Caveat Project Authors，SIL Open Font License 1.1；
-  见 `licenses/OFL-Caveat.txt`。
-- **Long Cang**（中文手写体）、**Caveat** 子集：SIL Open Font License 1.1；
-  见 `licenses/OFL-NOTICE.txt`。
+  仅作为上游 vendor 源码留存，构建产物不再内嵌；许可见 `licenses/OFL-Caveat.txt`。
+- **Long Cang**（中文手写体）：SIL Open Font License 1.1；
+  仅作为上游 vendor 源码留存，构建产物不再内嵌；署名见 `licenses/OFL-NOTICE.txt`。
 - **three.js**：MIT License，© 2010–2026 three.js authors；见 `licenses/LICENSE-threejs.txt`。
 - 原始许可证文本：
   - `licenses/LICENSE-polyform-christmas-cards.txt` — PolyForm Noncommercial 1.0.0

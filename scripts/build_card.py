@@ -45,6 +45,20 @@ AUDIO_DIR = ASSETS / "audio"
 SFX_DIR = ASSETS / "sfx"
 MANIFEST_DEFAULT = ASSETS / "presets" / "manifest.json"
 
+# 统一渲染字体：三引擎所有 Agent 文本（标题/称呼/正文/落款/按钮/提示）首选。
+# 缺字再走明确的中文系统回退；不把 Caveat / Long Cang / Hannotate 作为首选。
+FONT_DIR = ASSETS / "fonts"
+FONT_FILE = FONT_DIR / "MaShanZheng.woff2"
+FONT_FAMILY = "Ma Shan Zheng"
+FONT_STACK = (
+    '"Ma Shan Zheng", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", '
+    '"Kaiti SC", "STKaiti", "Songti SC", cursive'
+)
+FONT_STACK_UI = (
+    '"Ma Shan Zheng", -apple-system, BlinkMacSystemFont, "PingFang SC", '
+    '"Microsoft YaHei", "Segoe UI", Roboto, sans-serif'
+)
+
 # 场合 → 内置原创曲文件名（assets/audio/）
 AUDIO_BY_OCCASION = {
     "christmas": "christmas.m4a",
@@ -124,6 +138,29 @@ def data_url_from_bytes(data: bytes, mime: str) -> str:
 def data_url(path: Path) -> str:
     data = read_bytes(path)
     return data_url_from_bytes(data, mime_for(path, data))
+
+
+def font_face_css() -> str:
+    """统一字体的 @font-face（data URL 内嵌，离线可开）。"""
+    if not FONT_FILE.exists():
+        raise BuildError(f"缺少统一字体：{FONT_FILE}")
+    return (
+        f"@font-face {{ font-family: '{FONT_FAMILY}'; font-style: normal; "
+        f"font-weight: 400; font-display: block; "
+        f"src: url({data_url(FONT_FILE)}) format('woff2'); }}"
+    )
+
+
+def font_override_css(with_face: bool = True) -> str:
+    """DOM 文本统一首选字体的覆盖层。canvas 文本需在各引擎 JS 补丁里改栈。"""
+    face = font_face_css() if with_face else ""
+    return (
+        "<style>\n"
+        f"{face}\n"
+        f":root {{ --qs-hand: {FONT_STACK}; --qs-ui: {FONT_STACK_UI}; }}\n"
+        f"* {{ font-family: {FONT_STACK} !important; }}\n"
+        "</style>"
+    )
 
 
 def prepare_image(path: Path, max_side: int = 1316, quality: int = 80) -> str:
@@ -418,6 +455,20 @@ def load_make_card_module():
     return module
 
 
+def patch_interactive_fonts(src: str) -> str:
+    """适配层：把 interactive 渲染器里的手写 / 系统字体栈换成统一字体栈；
+    只改字体字符串，不改渲染核心逻辑。注入 JS 字符串字面量必须走 js_dump
+    转义，否则栈内双引号会提前闭合字符串、造成 SyntaxError。"""
+    src = src.replace(
+        "tf=\"'Caveat', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive\"",
+        f"tf={js_dump(FONT_STACK)}")
+    src = src.replace(
+        "Tu=\"-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif\"",
+        f"Tu={js_dump(FONT_STACK_UI)}")
+    src = src.replace("'Caveat'", f"'{FONT_FAMILY}'").replace('"Caveat"', f'"{FONT_FAMILY}"')
+    return src
+
+
 def build_interactive(preset: dict, cover: Path, music_url: str | None,
                      text: dict, volume: float | None, lang: str | None) -> str:
     mk = load_make_card_module()
@@ -455,7 +506,9 @@ def build_interactive(preset: dict, cover: Path, music_url: str | None,
     card = {k: v for k, v in card.items() if v is not None}
 
     template = (INT / "assets" / "template.html").read_text(encoding="utf-8")
-    renderer = (INT / "assets" / "greeting-card.js").read_text(encoding="utf-8")
+    renderer = patch_interactive_fonts(
+        (INT / "assets" / "greeting-card.js").read_text(encoding="utf-8"))
+    template = template.replace("'Caveat', cursive", FONT_STACK)
 
     title = card["title"]
     description = card["description"]
@@ -471,10 +524,11 @@ def build_interactive(preset: dict, cover: Path, music_url: str | None,
         .replace("__DESCRIPTION__", html_mod.escape(description))
         .replace("__HINT__", html_mod.escape(hint))
         .replace("__CANVAS_LABEL__", html_mod.escape(label))
-        .replace("/*__FONTS__*/", mk.font_css())
+        .replace("/*__FONTS__*/", font_face_css())
         .replace("__CARD_DATA__", mk.json_safe(json.dumps(data, ensure_ascii=False)))
         .replace("__RENDERER__", mk.script_safe(renderer))
     )
+    page = page.replace("</head>", font_override_css(with_face=False) + "\n</head>")
     page = page.replace("</body>", music_dock_block(music_url, volume) + "\n</body>")
     return page
 
@@ -561,6 +615,27 @@ def patch_paper_source(key: str, src: str) -> str:
         src = src.replace(
             "img.src = src;",
             "img.src = (__paperArt && __paperArt[src]) || src;")
+    elif key == "slotText":
+        # 适配层：canvas 槽位字体栈统一为 Ma Shan Zheng，不再首选 Long Cang / Caveat
+        src = re.sub(r"const SLOT_HAND =\s*[^;]+;",
+                      f"const SLOT_HAND = {js_dump(FONT_STACK)};", src)
+        src = re.sub(r"const SLOT_SERIF = [^;]+;",
+                      f"const SLOT_SERIF = {js_dump(FONT_STACK)};", src)
+        src = src.replace(
+            'if (mode === "hand-zh") return `"Long Cang", ${SLOT_HAND}`;',
+            "return SLOT_HAND;")
+        src = src.replace("'500 64px \"Caveat\"'",
+                          f"'500 64px \"{FONT_FAMILY}\"'")
+        src = src.replace("'500 64px \"Long Cang\"'",
+                          f"'500 64px \"{FONT_FAMILY}\"'")
+        src = src.replace(
+            "// Slight ink weight so Long Cang's fine hairlines read crisply at card size.",
+            "// Ink weight tuned for the bundled brush font.")
+    elif key == "surfaces":
+        # 背面对话气泡的 Georgia 衬线也纳入统一字体栈
+        src = re.sub(
+            r'ctx\.font = "italic 24px Georgia, serif";',
+            f'ctx.font = "italic 24px " + {js_dump(FONT_STACK)};', src)
     return src
 
 
@@ -588,14 +663,8 @@ def _collect_paper_art(layout: dict, manifest: dict, art: dict) -> None:
 
 
 def inline_paper_fonts() -> str:
-    fonts_css = (PAPER / "vendor" / "fonts" / "fonts.css").read_text(encoding="utf-8")
-    def repl(match: re.Match) -> str:
-        fname = match.group(1)
-        fpath = PAPER / "vendor" / "fonts" / fname
-        if fpath.exists():
-            return f"url({data_url(fpath)})"
-        return match.group(0)
-    return re.sub(r"url\(\./([^)]+)\)", repl, fonts_css)
+    """paper 引擎字体：不再内嵌上游 Long Cang / Caveat 子集，统一用 Ma Shan Zheng。"""
+    return font_face_css()
 
 
 def build_paper(preset: dict, cover: Path, music_url: str | None,
@@ -638,8 +707,12 @@ def build_paper(preset: dict, cover: Path, music_url: str | None,
     skeleton = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\s*', "", skeleton)
     skeleton = skeleton.replace('<link rel="stylesheet" href="./vendor/fonts/fonts.css">',
                                 f"<style>{inline_paper_fonts()}</style>")
+    paper_css = (PAPER / "paper.css").read_text(encoding="utf-8")
+    paper_css = re.sub(r"--ui:\s*[^;]+;", f"--ui: {FONT_STACK_UI};", paper_css)
+    paper_css = re.sub(r"--hand:\s*[^;]+;", f"--hand: {FONT_STACK};", paper_css)
     skeleton = skeleton.replace('<link rel="stylesheet" href="./paper.css">',
-                                f"<style>{(PAPER / 'paper.css').read_text(encoding='utf-8')}</style>")
+                                f"<style>{paper_css}</style>")
+    skeleton = skeleton.replace("</head>", font_override_css(with_face=False) + "\n</head>")
     skeleton = re.sub(r'<img class="proof" src="[^"]+"', f'<img class="proof" src="{cover_url}"', skeleton)
     skeleton = skeleton.replace(
         '<p id="status" role="status" class="notice">本地预览：在本目录运行 python3 -m http.server 8000 --bind 127.0.0.1，再打开 http://127.0.0.1:8000/。</p>',
@@ -687,6 +760,10 @@ def build_static(preset: dict, cover: Path, music_url: str | None,
     if not tpl_path.exists():
         raise BuildError("缺少 static 模板 scripts/static_template.html")
     tpl = tpl_path.read_text(encoding="utf-8")
+    tpl = tpl.replace(
+        '"Caveat", "Long Cang", "Kaiti SC", "STKaiti", "Songti SC", cursive, serif',
+        FONT_STACK)
+    tpl = tpl.replace("</head>", font_override_css() + "\n</head>")
 
     sfx_open = None if no_music else sfx_data_url("card-open")
     sfx_close = None if no_music else sfx_data_url("card-close")
